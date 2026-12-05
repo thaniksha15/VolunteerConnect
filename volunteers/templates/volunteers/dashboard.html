@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | VolunteerConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f6f4;
+            color: #183b36;
+        }
+
+        header {
+            background: #123b35;
+            color: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logout, .refresh-btn {
+            background: #159b83;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .refresh-btn:hover, .logout:hover {
+            background: #107c69;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .welcome, .card, .event-card, .shift-card {
+            background: white;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .role {
+            display: inline-block;
+            background: #d9f4eb;
+            color: #107c69;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .create-btn {
+            display: inline-block;
+            background: #159b83;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            margin-top: 10px;
+            margin-right: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .create-btn:hover { background: #107c69; }
+
+        .withdraw-btn { background: #c0392b; }
+        .withdraw-btn:hover { background: #922b21; }
+
+        .edit-btn { background: #2878b5; }
+        .edit-btn:hover { background: #1c5b8b; }
+
+        .absent-btn { background: #c0392b; }
+        .absent-btn:hover { background: #922b21; }
+
+        .history-btn { background: #5267a5; }
+        .history-btn:hover { background: #394d88; }
+
+        .success-message {
+            background: #d9f4eb;
+            color: #107c69;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .error-message {
+            background: #fde8e7;
+            color: #b42318;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .event-card { border-left: 5px solid #159b83; }
+
+        .shift-card {
+            border-left: 5px solid #e6a45a;
+            padding: 25px;
+        }
+
+        .event-card h3, .shift-card h3 {
+            color: #123b35;
+            margin-top: 0;
+        }
+
+        .event-info {
+            line-height: 1.8;
+            color: #52635e;
+        }
+
+        .volunteer-row {
+            background: #f1f6f4;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 8px;
+        }
+
+        .attendance-status {
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .present { color: #107c69; }
+        .absent { color: #c0392b; }
+
+        .no-events, .no-shifts {
+            color: #71827e;
+            font-style: italic;
+        }
+
+        .refresh-note {
+            color: #71827e;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #71827e;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                margin: 20px auto;
+            }
+
+            .welcome, .card, .event-card, .shift-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>VolunteerConnect</h2>
+
+    <div class="header-actions">
+        <button
+            type="button"
+            onclick="window.location.reload()"
+            class="refresh-btn">
+            ↻ Refresh Dashboard
+        </button>
+
+        <a href="{% url 'logout' %}" class="logout">
+            Logout
+        </a>
+    </div>
+</header>
+
+<div class="container">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="{% if message.tags == 'success' %}success-message{% else %}error-message{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="welcome">
+        <h1>Hello, {{ request.user.username }}!</h1>
+        <p>Welcome to your VolunteerConnect dashboard.</p>
+        <p>Your account role:</p>
+        <span class="role">{{ role }}</span>
+
+        <p class="refresh-note">
+            Click Refresh Dashboard to view the latest updates.
+        </p>
+    </section>
+
+    {% if role == 'VOLUNTEER' %}
+
+        <section class="card">
+            <h2>Volunteer Dashboard</h2>
+            <p>Explore events and find volunteering opportunities.</p>
+            <p>Join shifts and manage your volunteer activities.</p>
+        </section>
+
+        <section class="card">
+            <h2>Available Events</h2>
+
+            {% if events %}
+                {% for event in events %}
+                    <div class="event-card">
+                        <h3>{{ event.title }}</h3>
+                        <p class="event-info">
+                            <strong>Description:</strong> {{ event.description }}<br>
+                            <strong>Location:</strong> {{ event.location }}<br>
+                            <strong>Start Date:</strong> {{ event.start_date|date:"d M Y, h:i A" }}<br>
+                            <strong>End Date:</strong> {{ event.end_date|date:"d M Y, h:i A" }}
+                        </p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-events">No events are available currently.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Available Shifts</h2>
+
+            {% if shifts %}
+                {% for shift in shifts %}
+                    <div class="shift-card">
+                        <h3>{{ shift.title }}</h3>
+
+                        <p class="event-info">
+                            <strong>Event:</strong> {{ shift.event.title }}<br>
+                            <strong>Organizer:</strong> {{ shift.event.organizer.username }}<br>
+                            <strong>Start Time:</strong> {{ shift.start_time|date:"d M Y, h:i A" }}<br>
+                            <strong>End Time:</strong> {{ shift.end_time|date:"d M Y, h:i A" }}<br>
+                            <strong>Volunteer Capacity:</strong> {{ shift.capacity }}<br>
+                            <strong>Zone:</strong> {{ shift.zone|default:"Not specified" }}
+                        </p>
+
+                        {% if shift.user_signup %}
+                            <form method="POST" action="{% url 'withdraw_shift' shift.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="create-btn withdraw-btn">
+                                    Withdraw
+                                </button>
+                            </form>
+                        {% else %}
+                            <form method="POST" action="{% url 'signup_shift' shift.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="create-btn">
+                                    Sign Up
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-shifts">No shifts are available currently.</p>
+            {% endif %}
+        </section>
+
+    {% elif role == 'ORGANIZER' %}
+
+        <section class="card">
+            <h2>Organizer Dashboard</h2>
+            <p>Create and manage volunteering events.</p>
+            <p>Organize shifts and manage volunteer participation.</p>
+
+            <a href="{% url 'create_event' %}" class="create-btn">
+                + Create New Event
+            </a>
+
+            <a href="{% url 'create_shift' %}" class="create-btn">
+                + Create New Shift
+            </a>
+
+            <a href="{% url 'activity_history' %}" class="create-btn history-btn">
+                View Activity History
+            </a>
+        </section>
+
+        <section class="card">
+            <h2>My Created Events</h2>
+
+            {% if events %}
+                {% for event in events %}
+                    <div class="event-card">
+                        <h3>{{ event.title }}</h3>
+                        <p class="event-info">
+                            <strong>Description:</strong> {{ event.description }}<br>
+                            <strong>Location:</strong> {{ event.location }}<br>
+                            <strong>Start Date:</strong> {{ event.start_date|date:"d M Y, h:i A" }}<br>
+                            <strong>End Date:</strong> {{ event.end_date|date:"d M Y, h:i A" }}
+                        </p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-events">No events created yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>My Created Shifts & Attendance</h2>
+
+            {% if shifts %}
+                {% for shift in shifts %}
+                    <div class="shift-card">
+                        <h3>{{ shift.title }}</h3>
+
+                        <p class="event-info">
+                            <strong>Event:</strong> {{ shift.event.title }}<br>
+                            <strong>Start Time:</strong> {{ shift.start_time|date:"d M Y, h:i A" }}<br>
+                            <strong>End Time:</strong> {{ shift.end_time|date:"d M Y, h:i A" }}<br>
+                            <strong>Volunteer Capacity:</strong> {{ shift.capacity }}<br>
+                            <strong>Zone:</strong> {{ shift.zone|default:"Not specified" }}
+                        </p>
+
+                        <a href="{% url 'edit_shift' shift.id %}" class="create-btn edit-btn">
+                            Edit Shift
+                        </a>
+
+                        <h4>Registered Volunteers & Attendance</h4>
+
+                        {% for signup in shift.active_signups %}
+                            <div class="volunteer-row">
+                                <strong>Volunteer:</strong>
+                                {{ signup.volunteer.username }}
+
+                                {% if signup.attendance_record %}
+                                    {% if signup.attendance_record.attended %}
+                                        <p class="attendance-status present">
+                                            Attendance: Present
+                                        </p>
+                                    {% else %}
+                                        <p class="attendance-status absent">
+                                            Attendance: Absent
+                                        </p>
+                                    {% endif %}
+                                {% else %}
+                                    <p class="attendance-status">
+                                        Attendance: Not marked
+                                    </p>
+                                {% endif %}
+
+                                <form method="POST" action="{% url 'mark_attendance' signup.id %}">
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            name="attended"
+                                            value="present"
+                                            class="create-btn">
+                                        Present
+                                    </button>
+
+                                    <button type="submit"
+                                            name="attended"
+                                            value="absent"
+                                            class="create-btn absent-btn">
+                                        Absent
+                                    </button>
+                                </form>
+                            </div>
+                        {% empty %}
+                            <p class="no-shifts">
+                                No volunteers have signed up for this shift yet.
+                            </p>
+                        {% endfor %}
+
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-shifts">No shifts created yet.</p>
+            {% endif %}
+        </section>
+
+    {% else %}
+
+        <section class="card">
+            <h2>Administrator Dashboard</h2>
+            <p>Manage users, events, shifts and activities.</p>
+            <p>Use the Django Admin Panel for administration.</p>
+        </section>
+
+    {% endif %}
+
+</div>
+
+<footer>
+    © 2026 VolunteerConnect | Live Shift Planner
+</footer>
+
+</body>
+</html>

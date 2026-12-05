@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event | VolunteerConnect</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f6f4;
+            color: #183b36;
+        }
+
+        header {
+            background: #123b35;
+            color: white;
+            padding: 20px 8%;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 45px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            color: #123b35;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccd8d4;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 100px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            background: #159b83;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #107c69;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #159b83;
+            text-decoration: none;
+        }
+
+        .errorlist {
+            color: #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>VolunteerConnect</h2>
+</header>
+
+<div class="container">
+
+    <h1>Create Volunteering Event</h1>
+    <p>Enter the details to organize a new volunteering event.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Create Event</button>
+    </form>
+
+    <a href="{% url 'dashboard' %}" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
